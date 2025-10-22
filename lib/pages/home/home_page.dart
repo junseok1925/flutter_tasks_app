@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_tasks_app/pages/home/widget/add_todo.dart';
 import 'package:flutter_tasks_app/pages/home/widget/add_todo_input.dart';
+import 'package:flutter_tasks_app/pages/home/widget/todo_widget.dart'; // ✅ TodoWidget import
 
 class HomePage extends StatefulWidget {
   @override
@@ -10,7 +10,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  // TextEditingController controller = TextEditingController();
+  final List<Map<String, dynamic>> todos = []; // ✅ Map 형태
 
   @override
   Widget build(BuildContext context) {
@@ -21,37 +21,58 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: Text(
           titleText,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Stack(children: [addTodoWidget(titleText)]),
+      body: ListView(
+        padding: EdgeInsets.all(20),
+        children: [
+          if (todos.isEmpty)
+            addTodoWidget(titleText)
+          else
+            ...todos.asMap().entries.map((entry) {
+              int index = entry.key;
+              var todo = entry.value;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: TodoWidget(
+                  title: todo['title'],
+                  isDone: todo['isDone'],
+                  onToggle: () {
+                    setState(() {
+                      todos[index]['isDone'] = !todos[index]['isDone'];
+                    });
+                  },
+                ),
+              );
+            }),
+        ],
       ),
-
-      // 오른쪽 하단 추가 버튼
       floatingActionButton: FloatingActionButton(
+        shape: CircleBorder(),
+        child: Icon(CupertinoIcons.add),
         onPressed: () {
-          //모달 형태의 BottomSheet를 하단에서 띄운다
           showModalBottomSheet(
             context: context,
-            isScrollControlled: true, // BottomSheet가 키보드 높이에 따라 밀려 올라가도록 설정
-            // 모서리 설정(둥글게)
+            isScrollControlled: true,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
             ),
             builder: (context) {
               return TodoInputSheet(
                 onSubmit: (value) {
-                  // 실제 ToDo 저장 로직
-                  print("새 할 일: $value");
+                  setState(() {
+                    todos.add({
+                      'title': value,
+                      'isDone': false, // 기본값: 완료 안됨
+                    });
+                  });
+                  Navigator.pop(context);
                 },
               );
             },
           );
         },
-        shape: const CircleBorder(),
-        child: const Icon(CupertinoIcons.add),
       ),
     );
   }

@@ -14,6 +14,8 @@ class TodoInputSheet extends StatelessWidget {
     //TextField의 포커스 제어 (자동 포커스, 키보드 열기 등)
     final FocusNode focusNode = FocusNode();
 
+    String todoTitle = '';
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -33,7 +35,7 @@ class TodoInputSheet extends StatelessWidget {
                 focusNode, // showModalBottomSheet가 열리면 자동으로 입력창에 키보드 포커스 활성화
             autofocus: true, // 키보드 포커스 활성화하기
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-            textInputAction: TextInputAction.next, // 다음 TextField로 이동
+            // textInputAction: TextInputAction.next, // 다음 TextField로 이동
             onSubmitted: (title) {
               // 완료 시 처리
               print("새 할 일 제목: $title");
@@ -53,7 +55,16 @@ class TodoInputSheet extends StatelessWidget {
               SizedBox(width: 20),
               Icon(Icons.star_border, size: 30),
               Spacer(),
-              Text('저장', style: TextStyle(color: Colors.grey, fontSize: 15)),
+              TextButton(
+                onPressed: () {
+                  todoTitle = controller.text;
+                  onSubmit(todoTitle); // 전달 받은 onSubmit 함수 실행
+                },
+                child: Text(
+                  '저장',
+                  style: TextStyle(color: Colors.grey, fontSize: 15),
+                ),
+              ),
               SizedBox(height: 40),
             ],
           ),
